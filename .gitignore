@@ -1,0 +1,15 @@
+# react app: dependencies and build output
+react_app_face_detact/node_modules/
+react_app_face_detact/.next/
+react_app_face_detact/next-env.d.ts
+*.tsbuildinfo
+
+# react app: copies of files that already live elsewhere, copy them in by hand (see README)
+react_app_face_detact/public/model/
+react_app_face_detact/public/ort/
+
+# duplicate export
+Model_Out/Train-2/waights/best.onnx
+
+# notebook checkpoints
+.ipynb_checkpoints/
