@@ -25,17 +25,22 @@ Setup, run by hand. `public/model/` and `public/ort/` are git-ignored, so copy t
 cd react_app_face_detact
 npm install
 mkdir -p public/model public/ort
-cp ../Model_Out/Train-2/ONIX/best.onnx public/model/best.onnx
+cp ../Model_Out/Train-2/ONIX/best.onnx public/model/best_1024.onnx
+cp ../Model_Out/Train-2/ONIX/best_640.onnx public/model/best_640.onnx
 cp node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.{mjs,wasm} public/ort/
 npm run dev      # open http://localhost:3000 and allow the camera
 ```
 
+Two models, one switch button in the app:
+- **640** (`best_640.onnx`, default): faster, but weaker on small or far faces.
+- **1024** (`best.onnx`, copied as `best_1024.onnx`): more accurate, but slow in the browser.
+
 How it works (`app/page.tsx`):
-- The model input is fixed at 1024x1024 (`modelInputSize`). Each video frame is letterboxed to that size.
-- The ONNX output is `[1, 5, 21504]`, which is `centerX, centerY, width, height, score` for each candidate. There is no built-in NMS, so the page filters by `minimumFaceConfidence` (0.5) and does NMS in JS (`maximumOverlapBetweenFaces`, 0.45).
+- The model input size is set by the chosen model (`modelInputSize`, 640 or 1024). Each video frame is letterboxed to that size.
+- The ONNX output is `[1, 5, N]` (N is 21504 at 1024, 8400 at 640), which is `centerX, centerY, width, height, score` for each candidate. There is no built-in NMS, so the page filters by `minimumFaceConfidence` (0.5) and does NMS in JS (`maximumOverlapBetweenFaces`, 0.45).
 - Tuning: raise `minimumFaceConfidence` if you see false boxes. Lower `maximumOverlapBetweenFaces` if one face gets several boxes.
 
 ### Note: "This page is slowing down Zen"
 The 1024 model froze the tab when it ran on the main thread, and Zen showed "This page is slowing down Zen". The fix is `onnxRuntime.env.wasm.proxy = true` in `app/page.tsx`, which runs inference in a worker so the page stays responsive. It does not make the model faster, so expect a low update rate at 1024.
 
-If it is still too slow, re-export at `imgsz=640` (about 2.5x faster, may miss small faces) or use the WebGPU backend.
+If it is still too slow, use the 640 model or the WebGPU backend.
